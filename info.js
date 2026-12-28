@@ -89,5 +89,8 @@ joycity:{sell:'옷, 캐릭터 굿즈, 식당'},
 trees:{sell:'식당, 카페, 전시'},
 qiantan:{sell:'옷, 운동 브랜드, 식당'},
 zhujiajiao:{sell:'쭝쯔 같은 간식, 기념품, 나룻배'},
-qibao:{sell:'탕위안 같은 길거리 간식'}};
+qibao:{sell:'탕위안 같은 길거리 간식'},
+chiikawa:{sell:'인형, 키링, 상하이 한정 굿즈'},
+chiibakery:{sell:'캐릭터 빵, 빵집 굿즈'},
+chiiramen:{menu:[['라멘','拉面']]}};
 for(const p of RECO)Object.assign(p,INFO[p.id]);

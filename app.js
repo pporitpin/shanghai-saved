@@ -81,17 +81,15 @@ const HAY=new Map(),hay=(p,k)=>{const base=[p.ko,p.zh,p.area,p.memo,p.cat,p.sell
 const words=()=>S.q.trim().split(/\s+/).map(norm).filter(Boolean).map((w,i,a)=>i===a.length-1&&w.length>1?w.replace(/[ㄱ-ㅎㅏ-ㅣ]$/,''):w).filter((w,i,a)=>a.length<2||!/^(상하이|상해|추천)$/.test(w));
 const byN=(a,b)=>(b.n||0)-(a.n||0);
 const find=(l,k=p=>p.id)=>{const w=words();return l.filter(p=>{const[h,f]=hay(p,k(p));const hit=x=>h.includes(x)||x.length>1&&f.includes(fold(x));return w.every(x=>hit(x)||/^(상하이|상해)../.test(x)&&hit(x.replace(/^(상하이|상해)/,'')))}).sort(byN)};
-const row=p=>`<li class="row">${thumb(p)}<button class="b" data-open="${esc(p.id)}"><b>${esc(title(p))}</b><small>${esc(p.ko?p.zh:p.area)}${p.n?` · 글 ${p.n}개`:''}</small><small>${esc(what(p))}</small></button><button class="ic" data-save="${esc(p.id)}" aria-pressed="${isSaved(p.id)}" aria-label="${esc(title(p))} 저장">${I.bm}</button></li>`;
-const itemRow=(p,i)=>`<li class="row">${img('i-'+p.id,p.ko)}<button class="b" data-item="${p.id}"><b>${i==null?'':i+1+'. '}${esc(p.ko)}</b><small>${esc(p.zh)} · 글 ${p.n}개</small><small>${esc(p.price||p.d)}</small></button></li>`;
+const row=p=>`<li class="row">${thumb(p)}<button class="b" data-open="${esc(p.id)}"><b>${esc(title(p))}</b><small>${esc(p.ko?p.zh:p.area)}${p.n?` · ${p.n}명 소개`:''}</small><small>${esc(what(p))}</small></button><button class="ic" data-save="${esc(p.id)}" aria-pressed="${isSaved(p.id)}" aria-label="${esc(title(p))} 저장">${I.bm}</button></li>`;
+const itemRow=(p,i)=>`<li class="row">${img('i-'+p.id,p.ko)}<button class="b" data-item="${p.id}"><b>${i==null?'':i+1+'. '}${esc(p.ko)}</b><small>${esc(p.zh)} · ${p.n}명 소개</small><small>${esc(p.price||p.d)}</small></button></li>`;
 /* 동네·종류로 거르기. 쇼핑은 '사 올 것'을 거르고, 그 물건을 파는 가게만 남긴다 */
 const inKind=(id,k=S.kind)=>!k||(KIND[S.cat]?.[k]||'').split(' ').includes(id);
 const shopItems=p=>ITEMS.filter(i=>i.at.includes(p.id));
 const places=(area=S.area,kind=S.kind)=>RECO.filter(p=>inCat(p)&&(!area||p.area===area)&&(!kind||(S.cat==='쇼핑'?shopItems(p).some(i=>inKind(i.id,kind)):inKind(p.id,kind))));
 const goods=(area=S.area,kind=S.kind)=>S.cat!=='쇼핑'?[]:ITEMS.filter(i=>inKind(i.id,kind)&&(!area||i.at.some(a=>RECO.find(p=>p.id===a)?.area===area)));
-/* 가게 자체의 글 수가 없는 쇼핑은, 파는 물건 가운데 가장 많이 나온 것의 글 수로 세운다 */
-const shopN=p=>Math.max(0,...shopItems(p).map(i=>i.n));
 const isMany=()=>S.cat==='전체'&&!S.area&&S.sort==='n';
-const todoList=()=>places().filter(p=>(!isMany()||p.n>1)&&!isSaved(p.id));
+const todoList=()=>places().filter(p=>(!isMany()||p.n>4)&&!isSaved(p.id));
 const pickBar=()=>{const sel=(k,label,opts)=>`<label class="pk${S[k]&&S[k]!=='n'?' on':''}"><span aria-hidden="true">${esc(opts.find(o=>o[0]===S[k])?.[1]||opts[0][1])}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg><select data-pk="${k}" aria-label="${label}">${opts.map(([v,t])=>`<option value="${esc(v)}"${S[k]===v?' selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
   const areas=[...Object.keys(AREAS),'여러 지점'].filter(a=>places(a).length||goods(a).length),kinds=Object.keys(KIND[S.cat]||{}).filter(k=>places(S.area,k).length||goods(S.area,k).length);
   return`<div class="picks">${sel('sort','순서',[['n','소개 많은 순'],['area','동네별']])}${kinds.length?sel('kind','종류',[['','모든 종류'],...kinds.map(k=>[k,k])]):''}${sel('area','동네',[['','모든 동네'],...areas.map(a=>[a,a])])}</div>`};
@@ -99,12 +97,12 @@ function lookList(){
   if(S.q.trim()){const ids=new Set(RECO.map(p=>p.id)),l=find([...S.saved.filter(p=>!ids.has(p.id)),...RECO]),it=find(ITEMS,i=>'i-'+i.id);
     return(it.length?`<h3 class="group">사 올 것 ${it.length}</h3><ul>${it.map(p=>itemRow(p)).join('')}</ul>`:'')+(l.length?`<h3 class="group">장소 ${l.length}</h3><ul>${l.map(row).join('')}</ul>`:'')+
       `<div style="padding:24px">${l.length||it.length?'':'<p class="sub" style="margin:0 0 12px">여기에는 아직 없는 곳이에요.</p>'}${A(searchUrl({zh:S.q.trim()}),'고덕지도에서 찾기','txt')}</div>`}
-  const shop=S.cat==='쇼핑',list=places().sort(shop?(a,b)=>shopN(b)-shopN(a):byN),it=goods(),hot=list.filter(p=>p.n),rest=list.filter(p=>!p.n),ul=l=>`<ul>${l.map(row).join('')}</ul>`;
+  const shop=S.cat==='쇼핑',list=places().sort(byN),it=goods(),hot=list.filter(p=>p.n),rest=list.filter(p=>!p.n),ul=l=>`<ul>${l.map(row).join('')}</ul>`;
   const byArea=[...Object.keys(AREAS),'여러 지점'].map(a=>{const l=list.filter(p=>p.area===a);return l.length?`<h3 class="group">${a}</h3>${ul(l)}`:''}).join('');
-  return pickBar()+(it.length?`<h2 style="padding:20px 24px 0">많이 사 오는 것 ${it.length}</h2><p class="t7" style="padding:4px 24px 8px">쇼핑 글 ${ITEMPOSTS}개에 많이 나온 순이에요. 판매량 순위는 아니에요. 값은 글에 적힌 값이라 달라질 수 있어요.</p><ul>${it.map(itemRow).join('')}</ul>`:'')+
-    (shop&&list.length?`<h2 style="padding:36px 24px 0">사는 곳 ${list.length}</h2>${S.sort==='n'?'<p class="t7" style="padding:4px 24px 8px">글에 많이 나온 물건을 파는 곳부터예요</p>':''}`:'')+
-    (S.sort==='area'?byArea:shop?ul(list):(hot.length?`<h3 class="group">여행 글 ${POSTS}개에 많이 나온 순 · ${hot.length}곳</h3>${ul(hot)}`:'')+(rest.length?`<h3 class="group">그 글들에는 없던 곳 · ${rest.length}곳</h3>${ul(rest)}`:''))+
-    `<p class="t7" style="padding:28px 24px 0">순서는 저장 수가 아니라 여행 글에 나온 횟수예요. 문 여는 시간과 지점은 고덕지도에서 확인해 주세요. 위치 자료 © OpenStreetMap</p><button class="txt grey" style="margin:0 24px" data-credits>사진 출처</button>`}
+  return pickBar()+(it.length?`<h2 style="padding:20px 24px 0">많이 사 오는 것 ${it.length}</h2><p class="t7" style="padding:4px 24px 8px">글쓴이 ${WRITERS}명 가운데 많이 소개한 순이에요. 판매량 순위는 아니에요. 값은 글에 적힌 값이라 달라질 수 있어요.</p><ul>${it.map(itemRow).join('')}</ul>`:'')+
+    (shop&&list.length?`<h2 style="padding:36px 24px 0">사는 곳 ${list.length}</h2>${S.sort==='n'?'<p class="t7" style="padding:4px 24px 8px">많이 소개한 곳부터예요</p>':''}`:'')+
+    (S.sort==='area'?byArea:shop?ul(list):(hot.length?`<h3 class="group">글쓴이 ${WRITERS}명이 많이 소개한 순 · ${hot.length}곳</h3>${ul(hot)}`:'')+(rest.length?`<h3 class="group">모은 글에는 없던 곳 · ${rest.length}곳</h3>${ul(rest)}`:''))+
+    `<p class="t7" style="padding:28px 24px 0">2023년 이후 한국어 여행 글 ${POSTS}개를 모아, 한 사람이 여러 번 써도 한 번만 셌어요. 저장 수는 아니에요. 문 여는 시간과 지점은 고덕지도에서 확인해 주세요. 위치 자료 © OpenStreetMap</p><button class="txt grey" style="margin:0 24px" data-credits>사진 출처</button>`}
 const lookCta=()=>{if(S.q.trim())return'';const n=todoList().length;return n?`<div class="two"><button class="btn weak" data-add>직접 추가</button><button class="btn" data-all>${n}곳 모두 저장</button></div>`:'<button class="btn weak" data-add>직접 추가하기</button>'};
 const setCta=c=>{$('#cta').innerHTML=c;$('#cta').hidden=!c||S.ready!==true};
 function render(){

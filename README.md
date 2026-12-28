@@ -71,3 +71,12 @@
 
 ## 공개 주소에 올리기
 `zsh tools/publish-github.sh` 를 실행하면 개인 GitHub 로그인 후 GitHub Pages 주소가 나온다. 각자 저장한 것은 그 사람 브라우저에만 남는다.
+
+## 맛집 2차 검증 (2026-12-28)
+새 글을 더 받아 목록과 대조하고 15곳을 더했다(맛집 64, 카페 9, 전체 126). 화면의 "글 N개"는 처음 모은 23개 기준 그대로다.
+- 글: https://yomolabs.kr/shanghai-restaurants-for-family-travel , https://kr.trip.com/blog/shanghai-food-guide/ , https://brunch.co.kr/@qrssa/5190 , https://kr.trip.com/moments/theme/poi-people-s-square-91002-restaurant-993134/ , https://kr.trip.com/moments/theme/poi-the-bund-75611-restaurant-993134/ , https://kr.trip.com/moments/detail/shanghai-2-137967958/ , https://triple.guide/articles/b5a80730-a7bf-435f-abe5-a7fe74e23fed , https://bbs.ruliweb.com/hobby/board/300117/read/30612163
+- 가게 확인: 인허관 https://guide.michelin.com/sg/zh_CN/shanghai-municipality/shanghai/restaurant/ren-he-guan-zhaojiabang-road , 푸1039 https://guide.michelin.com/sg/zh_CN/shanghai-municipality/shanghai/restaurant/fu-1039 , 하프어드링크 https://kr.trip.com/moments/detail/shanghai-2-129602839/ , 경운화 https://www.trvlogue.com/ko/shanghai-jingyunhua-peking-duck , 라오라오 주장루점 https://tw.trip.com/restaurant/china/shanghai/detail/shanghai-grandmother-restaurant-13622469/
+- 매장 사진: 위키미디어 공용의 무료 라이선스 사진만 넣는다(r-로 시작하는 파일). 나머지는 "매장 사진 찾아보기"가 빙 이미지 검색을 연다.
+
+## 소개 영상
+`video/` (공개 저장소에는 올리지 않음). 다시 찍기: `PW=<playwright-core 폴더> CHROME=<크롬 실행 파일> node tools/record-intro.mjs [장면 번호]`

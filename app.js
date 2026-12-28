@@ -63,6 +63,8 @@ const what=p=>sells(p)||p.memo||'';
 const EX=['','비슷한 예시 사진','다른 지점 사진'];
 const img=(k,name)=>{const c=PHOTOS[k];return c?`<img class="th" src="photos/${c.f}.jpg" alt="${c.ex?EX[c.ex]:esc(name)}" loading="lazy" width="72" height="72">`:''};
 const thumb=p=>img(p.id,title(p));
+/* 가게 사진은 저작권이 있어 복사하지 않고, 이미지 검색으로 연결한다(중국에서도 열리는 Bing) */
+const realA=p=>/먹거리|카페|쇼핑/.test(p.cat)?A(`https://www.bing.com/images/search?q=${E(`${p.zh} 上海`)}`,'매장 사진 찾아보기','txt'):'';
 /* 저장해 둔 추천 장소에도 새로 넣은 정보가 보이게 */
 const fresh=p=>{const r=!p.mine&&RECO.find(x=>x.id===p.id);return r?{...p,...r}:p};
 const isSaved=id=>S.saved.some(p=>p.id===id),byId=id=>S.saved.find(p=>p.id===id)||RECO.find(p=>p.id===id);
@@ -141,7 +143,7 @@ let tt;function toast(m,act,fn){const t=$('#toast');clearTimeout(tt);t.textConte
   (sheet.open?sheet:document.body).append(t);t.hidden=false;tt=setTimeout(()=>t.hidden=true,act?5000:3000)}
 sheet.addEventListener('close',()=>document.body.append($('#toast')));
 function placeSheet(id){const p=byId(id);if(!p)return;const mode=m=>routeUrl(p,m),on=isSaved(id),r=mode('bus');
-  open(`<h2>${esc(title(p))}</h2><p class="t7">${esc([p.area,p.memo].filter(Boolean).join(' · '))}</p>${thumb(p)?`<div class="ph">${thumb(p)}<div><p class="zh" lang="zh">${esc(p.zh)}</p>${PHOTOS[p.id].ex?`<p class="t7">${EX[PHOTOS[p.id].ex]}이에요</p>`:''}</div></div>`:p.ko?`<p class="zh" lang="zh">${esc(p.zh)}</p>`:''}${p.menu?`<ul class="menu" aria-label="대표 메뉴">${p.menu.map(m=>`<li><span>${esc(m[0])}</span><span lang="zh">${esc(m[1])}</span></li>`).join('')}</ul><p class="t7" style="margin-bottom:16px">대표 메뉴예요. 주문할 때 중국어를 보여주세요. 지점이나 철에 따라 없을 수 있어요.</p>`:p.sell?`<p style="margin:12px 0 16px">파는 것: ${esc(p.sell)}</p>`:'<div style="height:16px"></div>'}${p.tip?`<p class="sub">${esc(p.tip)}</p>`:''}${p.addr?`<p class="sub">${esc(p.addr)}</p>`:''}
+  open(`<h2>${esc(title(p))}</h2><p class="t7">${esc([p.area,p.memo].filter(Boolean).join(' · '))}</p>${thumb(p)?`<div class="ph">${thumb(p)}<div><p class="zh" lang="zh">${esc(p.zh)}</p>${PHOTOS[p.id].ex?`<p class="t7">${EX[PHOTOS[p.id].ex]}이에요</p>`:''}${realA(p)}</div></div>`:p.ko?`<p class="zh" lang="zh">${esc(p.zh)}</p>${realA(p)}`:''}${p.menu?`<ul class="menu" aria-label="대표 메뉴">${p.menu.map(m=>`<li><span>${esc(m[0])}</span><span lang="zh">${esc(m[1])}</span></li>`).join('')}</ul><p class="t7" style="margin-bottom:16px">대표 메뉴예요. 주문할 때 중국어를 보여주세요. 지점이나 철에 따라 없을 수 있어요.</p>`:p.sell?`<p style="margin:12px 0 16px">파는 것: ${esc(p.sell)}</p>`:'<div style="height:16px"></div>'}${p.tip?`<p class="sub">${esc(p.tip)}</p>`:''}${p.addr?`<p class="sub">${esc(p.addr)}</p>`:''}
   ${A(searchUrl(p),'고덕에서 보기','btn')}
   ${r?`<p class="t7" style="margin-top:20px">지금 있는 곳에서 길찾기</p><div class="links" style="margin:0">${A(r,'지하철·버스','txt')}${A(mode('walk'),'걷기','txt')}${A(mode('car'),'택시·차','txt')}</div>`:'<p class="t7" style="margin-top:12px">정확한 위치가 없어서 고덕에서 찾은 뒤 路线(길찾기)을 눌러 주세요.</p>'}
   <div class="links">${p.lat!=null&&(isSaved(id)||!p.mine)?`<button class="txt grey" data-onmap="${esc(id)}">지도에서 보기</button>`:''}<button class="txt grey" data-copyname="${esc(id)}">중국어 이름 복사</button>${/^https:\/\//.test(p.link||'')?A(p.link,'저장한 링크 열기','txt grey'):''}${on&&p.mine?`<button class="txt grey" data-edit="${esc(id)}">고치기</button>`:''}${on?`<button class="txt red" data-del="${esc(id)}">저장 해제</button>`:''}</div>

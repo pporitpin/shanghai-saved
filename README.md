@@ -3,6 +3,7 @@
 갈 곳을 저장해 두고 고덕지도 검색·길찾기를 바로 열고, 저장한 곳으로 날짜별 일정을 짜는 모바일 웹앱.
 
 - 실행: `python3 -m http.server 4320` 후 http://localhost:4320
+- `search.js` 한국인이 쓰는 이름·표기(ALIAS), 같은 뜻 말(SAME), 종류 필터(KIND). 검색량 자료가 아니라 손으로 모은 것. 장소를 더하면 여기도 더한다
 - `info.js` 대표 메뉴 · `items.js` 많이 사 오는 것 20개 · `photos.js`+`photos/` 썸네일과 출처 · `map.js`+`map-data.js` 앱 안 지도
 - `places.js` 추천 장소 · `planner.js` 일정 짜기 · `app.js` 화면·저장·고덕 링크
 - 저장 위치: 직접 열면 그 브라우저(localStorage), 클로드 페이지에서 열면 그 페이지의 db
@@ -80,3 +81,5 @@
 
 ## 소개 영상
 `video/` (공개 저장소에는 올리지 않음). 다시 찍기: `PW=<playwright-core 폴더> CHROME=<크롬 실행 파일> node tools/record-intro.mjs [장면 번호]`
+
+합치기: `zsh tools/join-intro.sh [폰영상 [시작초 [길이초]]]`. 마지막 장면(08)은 양꼬치 검색 → 헌지우이첸 → "고덕에서 보기"를 누르는 데서 끝난다. 고덕 웹은 자동 조작 브라우저의 검색을 막아(419) 고덕 화면은 폰에서 녹화해 붙인다.
